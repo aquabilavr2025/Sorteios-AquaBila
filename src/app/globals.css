@@ -97,3 +97,31 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
 }
+
+/* AquaBila uses a light surface and a clear cyan action color. */
+.public-page { min-height: 100svh; background: #f7fafb; }
+.site-header { background: #fff; border-bottom: 1px solid #dce5e9; }
+.site-header-inner { max-width: 1440px; margin: auto; padding: 18px 36px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.brand-link { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: #172229; }
+.brand-mark { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: white; background: linear-gradient(145deg,#125674,#129bb4); }
+.brand-name { display: flex; align-items: baseline; gap: 8px; font-size: 21px; font-weight: 700; letter-spacing: -.055em; }
+.brand-section { font-size: 13px; font-weight: 500; letter-spacing: 0; color: #526371; }
+.brand-light { color: white; }
+.shop-link { display: inline-flex; align-items: center; gap: 8px; border-radius: 24px; padding: 11px 20px; background: #087f9f; color: white; font-size: 15px; font-weight: 600; text-decoration: none; }
+.shop-link:hover { background: #066981; }
+.brand-link:focus-visible, .shop-link:focus-visible { outline: 3px solid #087f9f; outline-offset: 4px; }
+.wheel-stage { min-height: calc(100svh - 77px); display: grid; place-items: center; padding: 48px 20px 72px; background: radial-gradient(ellipse at 50% 42%, #e1f3f7 0%, #f7fafb 58%); }
+.wheel-content { width: min(100%, 520px); text-align: center; display: flex; flex-direction: column; align-items: center; }
+.wheel-content h1 { margin: 0; color: #172229; font-size: clamp(32px, 5vw, 52px); font-weight: 700; line-height: 1.12; letter-spacing: -.055em; overflow-wrap: anywhere; }
+.wheel-caption { color: #516574; font-size: 16px; margin: 12px 0 38px; }
+.wheel-disc { background: repeating-conic-gradient(from -11.25deg,#119bb5 0deg 22.5deg,#126081 22.5deg 45deg,#4bc4d1 45deg 67.5deg,#16819d 67.5deg 90deg); }
+.wheel-pointer { border-top-color: #14516c; }
+@media (max-width: 560px) {
+  .site-header-inner { padding: 14px 18px; }
+  .brand-section { display: none; }
+  .shop-link { padding: 10px 15px; }
+  .wheel-stage { min-height: calc(100svh - 69px); padding: 32px 22px 54px; }
+  .wheel-caption { margin-bottom: 30px; }
+}
+
+.public-page { overflow: clip; }
