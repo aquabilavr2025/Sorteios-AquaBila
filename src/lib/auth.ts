@@ -1,6 +1,7 @@
 import { createHmac, scryptSync, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import type { NextRequest } from "next/server";
+import { isAllowedOrigin } from "./request-origin";
 
 const COOKIE_NAME = "aquabila_admin_session";
 const SESSION_SECONDS = 8 * 60 * 60;
@@ -100,10 +101,7 @@ export function recordLoginAttempt(ip: string, success: boolean): void {
 }
 
 export function isSameOriginMutation(request: NextRequest): boolean {
-  const origin = request.headers.get("origin");
-  const fetchSite = request.headers.get("sec-fetch-site");
-  if (fetchSite && fetchSite !== "same-origin" && fetchSite !== "none") return false;
-  // `Origin` is sent for normal browser POSTs. Direct API calls can lack it.
-  if (!origin) return !fetchSite;
-  return origin === request.nextUrl.origin;
+  // Next.js can normalize loopback hostnames in nextUrl. Compare against
+  // the actual request authority to preserve the browser's origin.
+  return isAllowedOrigin(request.headers.get("origin"), request.headers.get("sec-fetch-site"), request.nextUrl.protocol, request.headers.get("host"));
 }
