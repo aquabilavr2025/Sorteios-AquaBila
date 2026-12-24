@@ -1,5 +1,0 @@
-{
-  "/api/draw/history/route": "app/api/draw/history/route.js",
-  "/api/draw/route": "app/api/draw/route.js",
-  "/page": "app/page.js"
-}
