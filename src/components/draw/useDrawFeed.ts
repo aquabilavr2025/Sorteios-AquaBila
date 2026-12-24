@@ -76,11 +76,9 @@ export function useDrawHistory(refreshKey?: string | null) {
   }, []);
 
   useEffect(() => {
-    void refresh();
+    const initial = window.setTimeout(() => void refresh(), 0);
     const timer = window.setInterval(() => void refresh(), 20_000);
-    return () => window.clearInterval(timer);
-  }, [refresh]);
-
-  useEffect(() => { if (refreshKey) void refresh(); }, [refreshKey, refresh]);
+    return () => { window.clearTimeout(initial); window.clearInterval(timer); };
+  }, [refresh, refreshKey]);
   return { history: data.history, error, loading, refresh };
 }

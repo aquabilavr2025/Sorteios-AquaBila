@@ -26,7 +26,7 @@ export function DrawWheel({ draw, clockOffsetMs = 0, compact = false }: {
   const discRef = useRef<HTMLDivElement>(null);
   const [numberOnWheel, setNumberOnWheel] = useState<number | null>(null);
   const [progress, setProgress] = useState(0);
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(0);
   const status = draw?.status;
   const startAt = draw?.startedAt;
   const id = draw?.id;
@@ -88,7 +88,7 @@ export function DrawWheel({ draw, clockOffsetMs = 0, compact = false }: {
       <div className={`relative flex aspect-square items-center justify-center ${compact ? "w-[min(100%,270px)]" : "w-[min(100%,360px)]"}`}>
         <div className="pointer-events-none absolute inset-[-8%] rounded-full bg-[radial-gradient(circle,rgba(32,209,187,.12)_0%,transparent_70%)]" />
         <div className="absolute inset-0 rounded-full border border-teal-100 bg-teal-50/55 p-[7px] shadow-[0_5px_40px_-20px_rgba(4,113,116,.2)]">
-          <div ref={discRef} className={`wheel-disc relative h-full w-full rounded-full ${waiting && !reducedMotion ? "waiting-breathe" : ""}`} />
+          <div ref={discRef} className={`wheel-disc relative h-full w-full rounded-full ${waiting ? "waiting-breathe" : ""}`} />
         </div>
         <div className="absolute -top-1.5 z-30 wheel-pointer" aria-hidden="true" />
         <div className={`absolute z-10 flex aspect-square w-[54%] flex-col items-center justify-center rounded-full border-[7px] border-white bg-white text-center shadow-[0_7px_45px_rgba(2,36,61,.22)] ${compact ? "gap-1" : "gap-2"}`}>
