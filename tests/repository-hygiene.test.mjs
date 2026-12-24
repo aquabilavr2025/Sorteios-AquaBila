@@ -7,5 +7,6 @@ test("local secrets and Next.js output are ignored", () => {
   assert.ok(rules.includes(".env*"));
   assert.ok(rules.includes("!.env.example"));
   assert.ok(rules.includes("/.next/"));
+  assert.ok(rules.includes("next-env.d.ts"));
   assert.ok(!rules.includes("!.env.local"));
 });
