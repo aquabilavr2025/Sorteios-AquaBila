@@ -218,3 +218,9 @@ npm run start          # Servidor de produção após o build
 ---
 
 AquaBila Sorteios — solução simples para um administrador, com resultados persistentes e visíveis após novos deployments.
+
+### Configuração local
+
+Copia `.env.example` para `.env.local` e preenche os valores necessários. Gera o hash com `npm run hash:password` e usa um segredo de sessão aleatório com pelo menos 32 bytes. Nunca faças commit de `.env.local` ou de `.next/`.
+
+Se credenciais já tiverem sido versionadas, roda-as nos serviços onde são usadas. Remover o ficheiro do índice não elimina versões anteriores do histórico Git.
