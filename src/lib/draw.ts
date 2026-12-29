@@ -121,6 +121,7 @@ export function startDraw(
   if (!current.scheduledAt) throw new DrawConflictError("Define a data do sorteio primeiro.");
   const scheduled = Date.parse(current.scheduledAt);
   if (!Number.isFinite(scheduled)) throw new DrawConflictError("Data do sorteio inválida.");
+  validateScheduledAt(current.scheduledAt, now);
   return advanceDraw({ ...state, currentDraw: { ...current, status: "SCHEDULED" } }, now, selectWinner);
 }
 

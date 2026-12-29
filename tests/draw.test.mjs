@@ -54,6 +54,11 @@ test("draw starts at the scheduled instant, stores one winner and reveals it aft
   assert.deepEqual(startDraw(started, id, due + 10000, () => 1), started);
 });
 
+test("a draft cannot be activated with a past date", () => {
+  const draft = prepareDraw(initial(), config, now);
+  assert.throws(() => startDraw(draft, id, now + 60001));
+});
+
 test("late processing uses the scheduled timeline and rejects invalid winners", () => {
   const active = scheduled();
   assert.throws(() => advanceDraw(active, now + 60000, () => 601));

@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export async function GET(request: NextRequest) {
   if (!isRequestAuthenticated(request)) return UNAUTHORIZED();
   try {
-    const state = await getLiveDrawState();
+    const state = await getLiveDrawState(true);
     const now = Date.now();
     return NextResponse.json({
       currentDraw: toPublicDraw(state.currentDraw, now),
