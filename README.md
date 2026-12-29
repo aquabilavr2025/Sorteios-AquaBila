@@ -10,11 +10,11 @@ Antes de configurar o projeto, é importante compreender estes pontos:
 
 - **O plano gratuito Vercel Hobby destina-se apenas a uso pessoal/não comercial.** Se este site servir a promoção comercial da loja AquaBila, a Vercel exige um plano Pro/Enterprise, segundo os seus termos. O software não necessita de serviços pagos, mas alojá-lo comercialmente na Vercel pode ter custos; em alternativa, podes alojar o Next.js num servidor próprio. Ver [Termos da Vercel](https://vercel.com/legal/terms) e [Diretrizes de utilização](https://vercel.com/docs/limits/fair-use-guidelines).
 - **A Vercel não fornece um sistema de ficheiros persistente para as funções serverless.** Por isso, o ficheiro `draws.json` fica noutro repositório privado do GitHub e é atualizado pela REST API, através de commits.
-- **O GitHub não é uma base de dados de baixa latência.** Um sorteio faz, normalmente, dois commits: um ao preparar e outro ao iniciar. A informação pública pode demorar alguns segundos a atualizar, conforme a cache e o polling. É adequado para um único administrador e sorteios pouco frequentes, não para tráfego em massa nem garantias de sincronização ao milissegundo.
+- **O GitHub não é uma base de dados de baixa latência.** Um sorteio agendado faz normalmente dois commits, ao agendar e ao gerar o resultado. A informação pública pode demorar alguns segundos a atualizar, conforme a cache e o polling. É adequado para um único administrador e sorteios pouco frequentes, não para tráfego em massa nem garantias de sincronização ao milissegundo.
 - **Não existem sorteios simultâneos.** É gerado um resultado por sorteio. A gravação do estado `SPINNING`, do vencedor e da entrada do histórico acontece na mesma atualização do JSON. O estado `COMPLETED` é calculado a partir de `completedAt`, sem necessitar de uma função a correr depois de cinco segundos.
 - **O bloqueio de tentativas de login é apenas uma proteção básica por instância.** Em funções serverless, diferentes instâncias não partilham memória; portanto, não existe um limite distribuído robusto sem um armazenamento partilhado adicional. Usar uma palavra-passe longa e limitar o acesso a `/admin` quando possível. Não se apresentam garantias falsas de proteção contra ataques distribuídos.
 - **As sessões são assinadas, não guardadas numa base de dados.** O logout apaga o cookie do browser, mas não revoga um cookie já roubado antes de expirar (máximo de 8 horas). Rodar `SESSION_SECRET` invalida todas as sessões.
-- **O repositório é privado, mas o histórico de commits mantém versões anteriores.** A aplicação deixa de mostrar resultados após 14 dias e limpa o JSON na próxima escrita; resultados antigos podem continuar nas versões anteriores do repositório.
+- **O repositório é privado, mas o histórico de commits mantém versões anteriores.** A interface mostra os últimos 10 resultados. O JSON conserva os resultados anteriores, tal como o histórico de commits.
 - **Todos os visitantes veem o mesmo resultado**, mas podem ver a animação com alguns segundos de diferença devido à latência de rede. O contador na roda é apenas ilustrativo: o vencedor é gerado por `crypto.randomInt` exclusivamente no backend.
 
 ## 2. Preparar dois repositórios
@@ -111,116 +111,60 @@ O código não depende de serviços de armazenamento pagos. **Atenção:** a Ver
 
 ### Administração
 
-1. Em `/admin`, o administrador inicia sessão.
-2. Preenche o nome, ticket inicial e ticket final, e clica em **Preparar Sorteio**.
-3. O backend guarda o estado `WAITING` no `draws.json` do GitHub.
-4. O administrador clica em **Iniciar Sorteio**. O backend valida a sessão e o identificador do sorteio.
-5. `crypto.randomInt(minTicket, maxTicket + 1)` escolhe de forma criptograficamente segura e uniforme o vencedor, incluindo ambos os limites.
-6. **Uma única gravação atómica do ficheiro** guarda o número vencedor, as datas UTC, o estado `SPINNING` e a entrada para o histórico.
-7. A animação tem duração de 5 segundos; após `completedAt`, a API devolve o estado `COMPLETED` e revela o número vencedor.
-8. O administrador pode preparar outro sorteio assim que o anterior terminar.
+1. Em `/admin`, inicia sessão e indica o nome, os tickets mínimo e máximo e a data do sorteio.
+2. A data é interpretada na hora de Lisboa. Para começar de imediato, seleciona **Iniciar agora**.
+3. **Iniciar sorteio** ativa a contagem decrescente pública e no painel. Só pode existir um sorteio ativo.
+4. Antes da hora marcada, o administrador pode alterar a data para a hora atual ou futura, ou cancelar o sorteio. O intervalo de tickets fica bloqueado.
+5. À hora marcada, o servidor escolhe um ticket com `crypto.randomInt`. O resultado e a entrada do histórico são guardados na mesma escrita.
+6. A roda anima durante cinco segundos. O número vencedor só é divulgado após esse período. Ambas as páginas mostram os últimos 10 resultados concluídos.
 
+### Execução agendada
 
-### Participantes
+As páginas consultam a API periodicamente. O primeiro pedido à hora marcada ou depois dela grava o resultado. A animação usa a hora agendada como referência, pelo que uma visita tardia pode ver diretamente o resultado. Se ninguém estiver a visitar a aplicação, a gravação só acontece no pedido seguinte.
 
-A página pública usa polling: a cada **1,5 segundos** quando está em espera, **700 ms** durante a animação e **6 segundos** em modo concluído/vazio. Os clientes recebem o timestamp de início e a hora do servidor, ajustam a roda ao tempo já passado e mostram o resultado quando o backend permite.
+Para processar sorteios sem visitantes, configura um serviço de agendamento a chamar `GET /api/cron/draw` com o cabeçalho `Authorization: Bearer <CRON_SECRET>`. Define `CRON_SECRET` no ambiente privado com um segredo aleatório de pelo menos 32 bytes. O endpoint é idempotente e rejeita pedidos sem o segredo. Um intervalo de um minuto permite recuperar execuções pendentes, embora a chamada possa ocorrer depois da hora marcada. A configuração do agendador é externa e não é criada automaticamente. A Vercel limita a frequência dos cron jobs conforme o plano. Consulta a [documentação de cron jobs](https://vercel.com/docs/schedules/cron-jobs/manage-cron-jobs).
 
-O contador mostrado durante a rotação **não é uma seleção real de vencedores**; é um efeito visual determinístico. A informação real é fornecida apenas pelo servidor no final do sorteio. O frontend não possui permissões para escolher, editar ou guardar resultados.
+### Participantes e persistência
 
+A página pública mostra a roda, a contagem decrescente, o histórico e o acesso ao website AquaBila. Os números que passam durante a animação são efeitos visuais. A escolha do vencedor pertence ao servidor.
 
-### Persistência e concorrência
+As escritas usam a GitHub Contents API com o `sha` do ficheiro. Em caso de conflito, a operação é reavaliada com uma leitura fresca. O identificador do sorteio permite repetir pedidos sem escolher outro vencedor. Se a resposta de uma escrita se perder, verifica o painel antes de criar outro sorteio.
 
-As escritas usam a **GitHub Contents API** com o `sha` do ficheiro. Se outro pedido alterar o ficheiro entre a leitura e a escrita, ocorre conflito. O código volta a ler o ficheiro e **reavalia toda a operação** antes de tentar de novo. O endpoint de início recebe o `drawId`; repetir um pedido de início para esse mesmo sorteio devolve sempre o vencedor já guardado.
-
-Se o GitHub confirmar um commit mas a resposta se perder por falha de rede, o administrador deve atualizar a página antes de voltar a tentar, para não criar involuntariamente outro sorteio. Não existe nenhum processo em segundo plano para finalizar a roda: a conclusão é inferida de `startedAt`/`completedAt`.
-
-### Cache e limites do GitHub
-
-As leituras públicas da GitHub REST API utilizam cache de dados de curta duração (**2 segundos**), com invalidação após as escritas, para reduzir o número de pedidos ao GitHub. O cliente continua a consultar a API da aplicação. As operações administrativas consultam sempre o estado fresco do GitHub.
-
-O limite habitual de pedidos REST autenticados com um token pessoal é de **5 000 pedidos/hora**, sujeito às políticas e limites secundários do GitHub. Muitas visitas simultâneas podem aumentar os pedidos à API e consumir quotas da Vercel. Esta solução foi desenhada para pequenos sorteios, não para milhares de visitantes a pedir atualizações em cada segundo. Se o volume aumentar, será necessário rever a arquitetura.
+As leituras públicas usam uma cache de curta duração e polling. A latência do GitHub e da rede pode atrasar a apresentação da roda. Para grandes volumes ou garantias de execução rigorosas, será necessário armazenamento e agendamento dedicados. O ficheiro da API Contents também tem limites de tamanho que devem ser monitorizados à medida que o histórico cresce.
 
 ## 7. API
 
 | Endpoint | Acesso | Descrição |
 |---|---|---|
-| `GET /api/draw` | Público | Estado atual; vencedor oculto até conclusão. |
-| `GET /api/draw/history` | Público | Resultados dos últimos 14 dias, do mais recente para o mais antigo. |
-| `POST /api/admin/login` | Público | Inicia sessão com utilizador/palavra-passe. |
-| `POST /api/admin/logout` | Admin | Termina a sessão no browser. |
-| `POST /api/admin/draw/prepare` | Admin | Prepara o sorteio; inclui `id`, `name`, `minTicket`, `maxTicket`. |
-| `POST /api/admin/draw/start` | Admin | Inicia o sorteio; inclui `drawId`. |
+| `GET /api/draw` | Público | Sorteio ativo e resultado após conclusão. |
+| `GET /api/draw/history` | Público | Últimos 10 resultados concluídos. |
+| `POST /api/admin/login` | Público | Inicia sessão. |
+| `POST /api/admin/logout` | Admin | Termina a sessão. |
+| `GET /api/admin/draw` | Admin | Estado do painel. |
+| `POST /api/admin/draw/prepare` | Admin | Cria e ativa o sorteio com `id`, `name`, `minTicket`, `maxTicket` e `scheduledAt` ou `startNow`. |
+| `POST /api/admin/draw/start` | Admin | Ativa um sorteio antigo em espera com `drawId` e data definida. |
+| `POST /api/admin/draw/reschedule` | Admin | Altera a data com `drawId` e `scheduledAt` ou `startNow`. |
+| `POST /api/admin/draw/cancel` | Admin | Cancela o sorteio com `drawId`. |
+| `GET /api/cron/draw` | Segredo | Processa um sorteio vencido. |
 
-Todos os endpoints POST verificam `Origin` e `Sec-Fetch-Site` quando aplicável. As sessões utilizam cookies **HttpOnly**, **SameSite=Strict**, com **Secure** em produção. Os inputs são validados também no servidor.
+Os endpoints POST verificam a origem. As sessões utilizam cookies HttpOnly e SameSite=Strict, com Secure em produção.
 
-## 8. Estrutura
+## 8. Interface e backlog
 
-```text
-src/
-  app/
-    page.tsx                   # Página pública
-    admin/page.tsx             # Administração com autenticação
-    api/draw/                  # API pública e histórico
-    api/admin/                 # Login, logout, preparar, iniciar
-    globals.css                # Cores da marca e animações
-  components/
-    Brand.tsx
-    draw/                      # Roda, resultado, histórico, polling
-    admin/                     # Login e painel
-    ui/                        # Componentes shadcn/ui
-  lib/
-    auth.ts                    # Scrypt, sessão, proteção básica login
-    draw.ts                    # Regras, seleção, idempotência
-    github.ts                  # GitHub Contents API e controlo de conflitos
-  types/draw.ts
-scripts/hash-password.mjs
-data/draws.example.json
-tests/draw.test.mjs
-```
+As capturas em `docs/screenshots/` usam dados simulados. A integração de WhatsApp está registada em `docs/backlog.md`.
 
-Os nomes de variáveis, funções, ficheiros e comentários do código estão em inglês. O conteúdo visível e o README estão em português de Portugal.
-
-## 9. Comandos de desenvolvimento
+## 9. Desenvolvimento
 
 ```bash
-npm run dev            # Servidor local
-npm run typecheck      # Verificação de tipos
-npm run lint           # ESLint
-npm test               # Testes unitários das regras de negócio
-npm run build          # Build de produção
-npm run start          # Servidor de produção após o build
+npm test
+npm run typecheck
+npm run lint
+npm run build
+npm run start
 ```
 
-## 10. Perguntas frequentes / problemas
+O código utiliza nomes em inglês e a interface está em português de Portugal.
 
-**"O armazenamento GitHub ainda não está configurado."** Verifica `GITHUB_TOKEN`, `GITHUB_OWNER`, `GITHUB_REPO` no `.env.local` ou na Vercel.
+## 10. Segurança
 
-**"draws.json não encontrado."** Confirma que o repositório é privado, que existe o ficheiro no caminho certo, que a branch é a correta e que o token está autorizado a aceder a esse repositório.
-
-**"Não foi possível guardar o sorteio."** O token pode estar expirado, sem a permissão **Contents: Read and write**, ou o GitHub pode estar indisponível. Atualiza a página e verifica o repositório de dados antes de repetir.
-
-**A roda parece começar a meio.** É normal quando o visitante entra depois do sorteio ter começado. A fase da animação é calculada com o timestamp do servidor.
-
-**Um sorteio terminado ainda aparece com `SPINNING` no JSON.** É intencional: o campo é o estado persistido; o backend converte-o para `COMPLETED` quando chega `completedAt`. Evita um commit adicional e não exige uma tarefa agendada.
-
-**Como alterar as cores?** As cores principais estão em `src/app/globals.css`, nas variáveis `--brand-*`. A paleta é provisória porque não foi possível verificar de forma fiável as cores oficiais do site.
-
-**Porque não há botão para apagar resultados?** O histórico é imutável do ponto de vista da interface. Os resultados com mais de 14 dias deixam de aparecer automaticamente e são removidos do JSON durante a próxima operação de escrita.
-
-## 11. Fontes técnicas
-
-- [GitHub REST API — Repository contents](https://docs.github.com/en/rest/repos/contents)
-- [Next.js — Fetch caching](https://nextjs.org/docs/app/api-reference/functions/fetch)
-- [Next.js — Cache invalidation](https://nextjs.org/docs/app/api-reference/functions/revalidateTag)
-- [Vercel — Environment variables](https://vercel.com/docs/environment-variables)
-- [Motion for React](https://motion.dev/docs/react-installation)
-
----
-
-AquaBila Sorteios — solução simples para um administrador, com resultados persistentes e visíveis após novos deployments.
-
-### Configuração local
-
-Copia `.env.example` para `.env.local` e preenche os valores necessários. Gera o hash com `npm run hash:password` e usa um segredo de sessão aleatório com pelo menos 32 bytes. Nunca faças commit de `.env.local` ou de `.next/`.
-
-Se credenciais já tiverem sido versionadas, roda-as nos serviços onde são usadas. Remover o ficheiro do índice não elimina versões anteriores do histórico Git.
+Se credenciais já tiverem sido versionadas, revoga-as nos serviços onde são usadas e gera novas. Remover o ficheiro do índice não elimina versões anteriores do histórico Git. Coordena qualquer limpeza do histórico com os restantes colaboradores.

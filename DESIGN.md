@@ -1,7 +1,7 @@
 # AquaBila Sorteios design
 
-The reference is https://aquabila.vercel.app. Its light surfaces, dark text, cyan actions, round controls and straightforward sans-serif type inform both interfaces.
+A referência visual é https://aquabila.vercel.app. As interfaces usam superfícies claras, texto escuro, ações em ciano, controlos arredondados e tipografia sem serifa.
 
-The public page gives the wheel the main space. The header carries the AquaBila identity and the shop link. Draw status remains readable without animation.
+A página pública dá destaque à roda e ao tempo até ao sorteio, seguidos do histórico. O cabeçalho inclui acesso ao website. O painel apresenta o sorteio ativo e os controlos de alteração e cancelamento. Quando não há sorteio ativo, apresenta o formulário de criação.
 
-The administration interface uses the same palette with compact, task-oriented forms. Preserve visible focus, readable errors and reduced-motion support.
+Preservar foco visível, mensagens de erro legíveis, adaptação a ecrãs pequenos e suporte para movimento reduzido.

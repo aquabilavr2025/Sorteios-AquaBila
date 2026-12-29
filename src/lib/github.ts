@@ -1,6 +1,6 @@
 import { revalidateTag } from "next/cache";
 import { z } from "zod";
-import { DrawConflictError, removeExpiredDraws } from "@/lib/draw";
+import { advanceDraw, DrawConflictError } from "@/lib/draw";
 import type { DrawState } from "@/types/draw";
 
 const isoDate = z.iso.datetime({ offset: true });
@@ -9,6 +9,7 @@ const waitingSchema = z.object({
   name: z.string().min(1).max(100),
   minTicket: z.number().int().positive(),
   maxTicket: z.number().int().positive(),
+  scheduledAt: isoDate.nullable().optional(),
   status: z.literal("WAITING"),
   winningNumber: z.null(),
   startedAt: z.null(),
@@ -20,9 +21,10 @@ const spinningSchema = waitingSchema.extend({
   startedAt: isoDate,
   completedAt: isoDate,
 });
+const scheduledSchema = waitingSchema.extend({ status: z.literal("SCHEDULED"), scheduledAt: isoDate });
 const resultSchema = spinningSchema.omit({ status: true });
 const drawStateSchema = z.object({
-  currentDraw: z.union([waitingSchema, spinningSchema]).nullable(),
+  currentDraw: z.union([waitingSchema, scheduledSchema, spinningSchema]).nullable(),
   history: z.array(resultSchema),
 });
 
@@ -91,7 +93,10 @@ async function readGithubFile(fresh: boolean): Promise<{ state: DrawState; sha: 
     const file = await response.json() as GitHubFile;
     if (file.encoding !== "base64" || !file.sha || !file.content) throw new Error("Invalid response");
     const parsed: unknown = JSON.parse(Buffer.from(file.content.replace(/\s/g, ""), "base64").toString("utf8"));
-    const state = drawStateSchema.parse(parsed);
+    const state = drawStateSchema.parse(
+      parsed && typeof parsed === "object" && Object.keys(parsed).length === 0
+        ? { currentDraw: null, history: [] } : parsed,
+    );
     return { state, sha: file.sha };
   } catch {
     throw new GitHubStorageError("O ficheiro draws.json contém dados inválidos.", 503);
@@ -138,7 +143,7 @@ export async function updateDrawState(
 ): Promise<DrawState> {
   for (let attempt = 0; attempt < 4; attempt++) {
     const { state, sha } = await readGithubFile(true);
-    const updated = removeExpiredDraws(change(state));
+    const updated = change(state);
     if (JSON.stringify(state) === JSON.stringify(updated)) return state;
     try {
       await writeGithubFile(updated, sha, message);
@@ -149,4 +154,16 @@ export async function updateDrawState(
     }
   }
   throw new DrawConflictError("O ficheiro mudou durante a operação. Tenta novamente.");
+}
+
+// The first request at or after the scheduled instant commits the result.
+// Read a fresh SHA before writing so rescheduling and concurrent viewers are safe.
+export async function getLiveDrawState(fresh = false): Promise<DrawState> {
+  const state = await getDrawState(fresh);
+  const current = state.currentDraw;
+  if (current?.status === "SCHEDULED" && current.scheduledAt &&
+    Date.parse(current.scheduledAt) <= Date.now()) {
+    return updateDrawState((fresh) => advanceDraw(fresh), "Run scheduled draw");
+  }
+  return state;
 }

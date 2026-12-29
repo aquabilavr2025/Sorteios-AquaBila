@@ -11,7 +11,7 @@ export function jsonError(error: unknown): NextResponse {
   if (error instanceof GitHubStorageError) {
     return NextResponse.json({ error: error.message }, { status: error.httpStatus, headers: NO_STORE_HEADERS });
   }
-  if (error instanceof Error && /^(O intervalo|Indica um nome|Falha na geração)/.test(error.message)) {
+  if (error instanceof Error && /^(O intervalo|Indica um nome|Indica uma data|Falha na geração)/.test(error.message)) {
     return NextResponse.json({ error: error.message }, { status: 400, headers: NO_STORE_HEADERS });
   }
   console.error("Unexpected server error:", error instanceof Error ? error.name : "unknown");

@@ -74,7 +74,8 @@ export function DrawWheel({ draw, clockOffsetMs = 0, compact = false }: {
   const liveElapsed = startAt ? now + clockOffsetMs - Date.parse(startAt) : 0;
   const spinFinishedLocally = status === "SPINNING" && liveElapsed >= SPIN_DURATION_MS;
   const complete = status === "COMPLETED";
-  const waiting = !draw || status === "WAITING";
+  const displayProgress = reducedMotion ? Math.max(0, Math.min(1, liveElapsed / SPIN_DURATION_MS)) : progress;
+  const waiting = !draw || status === "WAITING" || status === "SCHEDULED";
   const centerText = complete && draw?.winningNumber != null
     ? formatTicket(draw.winningNumber)
     : spinFinishedLocally || (status === "SPINNING" && reducedMotion)
@@ -101,7 +102,8 @@ export function DrawWheel({ draw, clockOffsetMs = 0, compact = false }: {
           <AnimatePresence mode="wait">
             <motion.strong
               key={complete ? `winner-${centerText}` : status === "SPINNING" ? "spinning" : "waiting"}
-              initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 1.08 }}
+              initial={reducedMotion ? false : { opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={reducedMotion ? undefined : { opacity: 0, scale: 1.08 }}
+              style={centerText.length > 5 ? { fontSize: `clamp(16px, ${((compact ? 110 : 150) / centerText.length).toFixed(1)}px, ${compact ? 38 : 56}px)` } : undefined}
               className={`font-black tabular-nums tracking-[-.06em] ${compact ? "text-[38px]" : "text-[clamp(40px,7vw,56px)]"} ${complete ? "text-teal-600" : "text-ocean-900"}`}
             >{centerText}</motion.strong>
           </AnimatePresence>
@@ -118,8 +120,8 @@ export function DrawWheel({ draw, clockOffsetMs = 0, compact = false }: {
       </div>
       {status === "SPINNING" && (
         <div className="mt-7 w-[min(100%,280px)]">
-          <div className="mb-2 flex items-center justify-between text-xs font-semibold text-slate-500"><span>{spinFinishedLocally ? "A confirmar resultado..." : "A roda está a girar"}</span><span>{Math.min(100,Math.round(progress * 100))}%</span></div>
-          <div className="h-1.5 overflow-hidden rounded-full bg-slate-100"><div style={{ width: `${progress * 100}%` }} className="h-full rounded-full bg-teal-500 transition-[width] duration-100" /></div>
+          <div className="mb-2 flex items-center justify-between text-xs font-semibold text-slate-500"><span>{spinFinishedLocally ? "A confirmar resultado..." : "A roda está a girar"}</span><span>{Math.min(100,Math.round(displayProgress * 100))}%</span></div>
+          <div className="h-1.5 overflow-hidden rounded-full bg-slate-100"><div style={{ width: `${displayProgress * 100}%` }} className="h-full rounded-full bg-teal-500 transition-[width] duration-100" /></div>
         </div>
       )}
     </div>
