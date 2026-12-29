@@ -8,14 +8,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { DrawWheel } from "@/components/draw/DrawWheel";
 import { DrawCountdown } from "@/components/draw/DrawCountdown";
-import { DrawStatus } from "@/components/draw/DrawStatus";
 import { DrawHistory } from "@/components/draw/DrawHistory";
 import { useDrawFeed, useDrawHistory } from "@/components/draw/useDrawFeed";
 import { MAX_ELIGIBLE_TICKETS } from "@/types/draw";
 import { formatDatePortugal, formatTicket } from "@/lib/utils";
 import { fromLisbonInput, toLisbonInput } from "@/lib/draw-time";
-
-interface Draft { name: string; minTicket: string; maxTicket: string; date: string }
 
 async function postJson(path: string, body?: unknown) {
   const response = await fetch(path, {
@@ -28,7 +25,6 @@ async function postJson(path: string, body?: unknown) {
 
 export function AdminDashboard() {
   const router = useRouter();
-  const [draft, setDraft] = useState<Draft>({ name: "", minTicket: "1", maxTicket: "600", date: "" });
   const prepareId = useRef<string | null>(null);
   const [startNow, setStartNow] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -42,11 +38,6 @@ export function AdminDashboard() {
     useDrawHistory(draw?.status === "COMPLETED" ? draw.id : null);
   const active = draw?.status === "SCHEDULED" || draw?.status === "SPINNING" || draw?.status === "WAITING";
   const editable = draw?.status === "SCHEDULED" || draw?.status === "WAITING";
-
-  function changeField(field: keyof Draft, value: string) {
-    prepareId.current = null;
-    setDraft((previous) => ({ ...previous, [field]: value }));
-  }
 
   async function run(action: () => Promise<void>, success: string) {
     if (busy) return;
@@ -65,17 +56,19 @@ export function AdminDashboard() {
 
   async function create(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const form = event.currentTarget;
+    const fields = new FormData(form);
     await run(async () => {
-      const scheduledAt = startNow ? undefined : fromLisbonInput(draft.date);
+      const scheduledAt = startNow ? undefined : fromLisbonInput(String(fields.get("date")));
       if (scheduledAt && Date.parse(scheduledAt) < Date.now() + clockOffsetMs) throw new Error("Escolhe uma data futura para o sorteio.");
       if (!prepareId.current) prepareId.current = crypto.randomUUID();
       await postJson("/api/admin/draw/prepare", {
-        id: prepareId.current, name: draft.name.trim(), minTicket: Number(draft.minTicket),
-        maxTicket: Number(draft.maxTicket), ...(startNow ? { startNow: true } : { scheduledAt }),
+        id: prepareId.current, name: String(fields.get("name")).trim(), minTicket: Number(fields.get("minTicket")),
+        maxTicket: Number(fields.get("maxTicket")), ...(startNow ? { startNow: true } : { scheduledAt }),
       });
       prepareId.current = null;
       setStartNow(false);
-      setDraft((previous) => ({ ...previous, name: "", date: "" }));
+      form.reset();
     }, "Sorteio iniciado. A contagem decrescente está ativa.");
   }
 
@@ -97,10 +90,13 @@ export function AdminDashboard() {
   }
 
   async function logout() {
-    await run(async () => {
+    setBusy(true);
+    try {
       await postJson("/api/admin/logout");
       router.refresh();
-    }, "Sessão terminada.");
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Não foi possível terminar a sessão.");
+    } finally { setBusy(false); }
   }
 
   return (
@@ -118,18 +114,18 @@ export function AdminDashboard() {
         {!active && <section className="admin-panel">
           <h2>Criar sorteio</h2>
           <p className="panel-description">Define os tickets e a data para iniciar a contagem decrescente.</p>
-          <form className="admin-form" onSubmit={create}>
-            <div><Label htmlFor="draw-name">Nome do sorteio</Label><Input id="draw-name" required maxLength={100} placeholder="Ex.: Sorteio de Natal" value={draft.name} onChange={(event) => changeField("name", event.target.value)} disabled={Boolean(active || busy || loading)} /></div>
+          <form className="admin-form" onSubmit={create} onChange={() => { prepareId.current = null; }}>
+            <div><Label htmlFor="draw-name">Nome do sorteio</Label><Input id="draw-name" required maxLength={100} placeholder="Ex.: Sorteio de Natal" name="name" disabled={busy || loading} /></div>
             <div className="ticket-fields">
-              <div><Label htmlFor="min-ticket">Ticket min</Label><Input id="min-ticket" type="number" min={1} max={2_000_000_000} step={1} required value={draft.minTicket} onChange={(event) => changeField("minTicket", event.target.value)} disabled={Boolean(active || busy || loading)} /></div>
-              <div><Label htmlFor="max-ticket">Ticket max</Label><Input id="max-ticket" type="number" min={1} max={2_000_000_000} step={1} required value={draft.maxTicket} onChange={(event) => changeField("maxTicket", event.target.value)} disabled={Boolean(active || busy || loading)} /></div>
+              <div><Label htmlFor="min-ticket">Ticket min</Label><Input id="min-ticket" type="number" min={1} max={2_000_000_000} step={1} required name="minTicket" defaultValue="1" disabled={busy || loading} /></div>
+              <div><Label htmlFor="max-ticket">Ticket max</Label><Input id="max-ticket" type="number" min={1} max={2_000_000_000} step={1} required name="maxTicket" defaultValue="600" disabled={busy || loading} /></div>
             </div>
             <p className="field-note">Até {formatTicket(MAX_ELIGIBLE_TICKETS)} tickets, incluindo os limites.</p>
-            <div><Label htmlFor="draw-date">Data do sorteio</Label><Input id="draw-date" type="datetime-local" required={!startNow} value={draft.date} onChange={(event) => changeField("date", event.target.value)} disabled={Boolean(active || busy || loading || startNow)} />
+            <div><Label htmlFor="draw-date">Data do sorteio</Label><Input id="draw-date" type="datetime-local" required={!startNow} name="date" disabled={busy || loading || startNow} />
               <div className="date-options"><p className="field-note">Hora de Lisboa.</p>
-                <label className="now-option"><input type="checkbox" checked={startNow} onChange={(event) => { prepareId.current = null; setStartNow(event.target.checked); }} /> Iniciar agora</label>
+                <label className="now-option"><input type="checkbox" checked={startNow} disabled={busy || loading} onChange={(event) => setStartNow(event.target.checked)} /> Iniciar agora</label>
               </div></div>
-            <Button type="submit" size="lg" disabled={Boolean(active || busy || loading)}>{busy ? <LoaderCircle size={17} className="animate-spin" /> : <Play size={17} />} Iniciar sorteio</Button>
+            <Button type="submit" size="lg" disabled={busy || loading}>{busy ? <LoaderCircle size={17} className="animate-spin" /> : <Play size={17} />} Iniciar sorteio</Button>
           </form>
         </section>}
         <section className="admin-panel current-panel">
@@ -146,7 +142,6 @@ export function AdminDashboard() {
               {draw.status === "SPINNING" || draw.status === "COMPLETED" ? (
                 <div className="admin-wheel"><DrawWheel compact draw={draw} clockOffsetMs={clockOffsetMs} /></div>
               ) : null}
-              {draw.status === "COMPLETED" && <DrawStatus draw={draw} />}
               {editable && (
                 <div className="current-actions">
                   {editingDate === null && !confirmCancel && <>

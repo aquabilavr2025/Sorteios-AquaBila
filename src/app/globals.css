@@ -32,34 +32,6 @@ body {
 }
 ::selection { background: #8af0df; color: #073047; }
 
-.ocean-hero {
-  position: relative;
-  overflow: hidden;
-  background: radial-gradient(ellipse 70% 120% at 91% 9%, #0e5961 0%, #0a3645 45%, #071d2c 88%);
-}
-.ocean-hero::before {
-  position: absolute;
-  content: "";
-  right: -205px;
-  top: -330px;
-  width: 780px;
-  height: 780px;
-  border: 1px solid rgba(103, 225, 213, 0.10);
-  border-radius: 50%;
-  box-shadow: 0 0 0 95px rgba(67, 193, 191, 0.035), 0 0 0 195px rgba(91, 209, 208, 0.02);
-  pointer-events: none;
-}
-.ocean-hero::after {
-  position: absolute;
-  content: "";
-  left: 8%;
-  top: -160px;
-  width: 420px;
-  height: 320px;
-  background: radial-gradient(ellipse, rgba(6, 184, 181, .13), transparent 72%);
-  pointer-events: none;
-}
-
 .wheel-disc {
   background:
     radial-gradient(circle at center, transparent 0 31%, rgba(255,255,255,.05) 31.2% 32%, transparent 32.2%),
@@ -87,11 +59,6 @@ body {
   0%, 100% { transform: rotate(-2deg) scale(0.994); }
   50% { transform: rotate(2deg) scale(1.008); }
 }
-.float-glow { animation: floatGlow 8s ease-in-out infinite; }
-@keyframes floatGlow {
-  0%,100% { transform: translateY(0); opacity: .65; }
-  50% { transform: translateY(-18px); opacity: 1; }
-}
 .skeleton-line { background: linear-gradient(90deg,#e4edf1 0%,#f5f9fa 50%,#e4edf1 100%); background-size: 200% 100%; animation: shimmer 1.6s infinite; }
 @keyframes shimmer { to { background-position-x: -200%; } }
 @media (prefers-reduced-motion: reduce) {
@@ -106,7 +73,6 @@ body {
 .brand-mark { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: white; background: linear-gradient(145deg,#125674,#129bb4); }
 .brand-name { display: flex; align-items: baseline; gap: 8px; font-size: 21px; font-weight: 700; letter-spacing: -.055em; }
 .brand-section { font-size: 13px; font-weight: 500; letter-spacing: 0; color: #526371; }
-.brand-light { color: white; }
 .shop-link { display: inline-flex; align-items: center; gap: 8px; border-radius: 24px; padding: 11px 20px; background: #087f9f; color: white; font-size: 15px; font-weight: 600; text-decoration: none; }
 .shop-link:hover { background: #066981; }
 .brand-link:focus-visible, .shop-link:focus-visible { outline: 3px solid #087f9f; outline-offset: 4px; }
@@ -135,7 +101,6 @@ body {
 .admin-heading p, .panel-description { color: #516574; font-size: 15px; line-height: 1.55; margin-top: 7px; }
 .admin-actions { display: flex; align-items: center; gap: 8px; }
 .admin-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
-.admin-stack { display: grid; gap: 20px; }
 .admin-panel, .login-panel { background: white; border: 1px solid #dce5e9; border-radius: 16px; padding: 26px; }
 .admin-panel h2 { font-size: 22px; font-weight: 700; letter-spacing: -.035em; line-height: 1.25; }
 .admin-form { display: grid; gap: 18px; margin-top: 24px; }
@@ -147,7 +112,6 @@ body {
 .admin-panel > .field-note { margin-top: 8px; }
 
 .admin-wheel { display: flex; justify-content: center; padding: 30px 0; }
-.preview-panel > div:last-child { margin-top: 6px; }
 .admin-history { margin-top: 24px; }
 .admin-alert { display: flex; align-items: start; gap: 8px; padding: 12px 15px; border-radius: 10px; font-size: 14px; margin-bottom: 16px; }
 .admin-alert svg { flex-shrink: 0; }
@@ -164,8 +128,6 @@ body {
   .back-link { font-size: 12px; }
 }
 
-.preview-status { padding: 14px 16px; border: 1px solid #dce5e9; border-radius: 10px; background: #f5f8fa; font-size: 14px; }
-.preview-status p { color: #516574; margin-top: 4px; }
 
 /* Scheduled draws */
 .countdown { margin-top: 24px; width: min(100%, 360px); }

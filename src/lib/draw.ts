@@ -47,7 +47,7 @@ export function filterHistory(history: DrawResult[], now = Date.now()): DrawResu
   }).sort((a, b) => Date.parse(b.completedAt) - Date.parse(a.completedAt)).slice(0, HISTORY_LIMIT);
 }
 
-export function prepareDraw(
+export function scheduleDraw(
   state: DrawState,
   config: { id: string; name: string; minTicket: number; maxTicket: number; scheduledAt: string },
   now = Date.now(),
@@ -61,20 +61,20 @@ export function prepareDraw(
       current.maxTicket !== config.maxTicket || current.scheduledAt !== config.scheduledAt) {
       throw new DrawConflictError("Esta referência já pertence a outro sorteio.");
     }
-    return state;
+    return advanceDraw(state, now);
   }
   validateScheduledAt(config.scheduledAt, now);
   if (current && effectiveStatus(current, now) !== "COMPLETED") {
     throw new DrawConflictError("Já existe um sorteio ativo. Cancela-o antes de criar outro.");
   }
-  return {
+  return advanceDraw({
     ...state,
     currentDraw: {
       id: config.id, name, minTicket: config.minTicket, maxTicket: config.maxTicket,
-      scheduledAt: config.scheduledAt, status: "WAITING",
+      scheduledAt: config.scheduledAt, status: "SCHEDULED",
       winningNumber: null, startedAt: null, completedAt: null,
     },
-  };
+  }, now);
 }
 
 function beginSpin(
@@ -119,8 +119,6 @@ export function startDraw(
   if (current.status === "SPINNING") return state;
   if (current.status === "SCHEDULED") return advanceDraw(state, now, selectWinner);
   if (!current.scheduledAt) throw new DrawConflictError("Define a data do sorteio primeiro.");
-  const scheduled = Date.parse(current.scheduledAt);
-  if (!Number.isFinite(scheduled)) throw new DrawConflictError("Data do sorteio inválida.");
   validateScheduledAt(current.scheduledAt, now);
   return advanceDraw({ ...state, currentDraw: { ...current, status: "SCHEDULED" } }, now, selectWinner);
 }

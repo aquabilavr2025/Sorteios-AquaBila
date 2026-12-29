@@ -1,6 +1,6 @@
 # AquaBila Sorteios 🎰
 
-Aplicação web para realizar sorteios com uma roda animada e consultar os últimos resultados. Desenvolvida em **Next.js 16 (App Router), TypeScript, Tailwind CSS 4, componentes shadcn/ui, Motion** e **GitHub REST API**. Interface e documentação em português de Portugal; código em inglês.
+Aplicação web para realizar sorteios com uma roda animada e consultar os últimos resultados. Desenvolvida em **Next.js 16 (App Router), TypeScript, Tailwind CSS 4, componentes shadcn/ui** e **GitHub REST API**. Interface e documentação em português de Portugal; código em inglês.
 
 A página `/` é pública. A página `/admin` é exclusiva do administrador. Não existe base de dados, registo de participantes, integração com pagamentos ou serviços de armazenamento pagos.
 

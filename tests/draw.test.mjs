@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   DrawConflictError, advanceDraw, cancelDraw, effectiveStatus, filterHistory,
-  prepareDraw, rescheduleDraw, startDraw, toPublicDraw, validateScheduledAt, validateTicketRange,
+  scheduleDraw, rescheduleDraw, startDraw, toPublicDraw, validateScheduledAt, validateTicketRange,
 } from "../src/lib/draw.ts";
 
 const initial = () => ({ currentDraw: null, history: [] });
@@ -10,7 +10,7 @@ const id = "dd64ad19-1676-4675-92ae-87cb40d8414a";
 const now = Date.parse("2026-11-07T15:30:00Z");
 const scheduledAt = new Date(now + 60_000).toISOString();
 const config = { id, name: "  Sorteio de Natal  ", minTicket: 1, maxTicket: 600, scheduledAt };
-const scheduled = () => startDraw(prepareDraw(initial(), config, now), id, now);
+const scheduled = () => scheduleDraw(initial(), config, now);
 
 test("validates inclusive ticket ranges and date boundaries", () => {
   assert.doesNotThrow(() => validateTicketRange(1, 10000));
@@ -24,16 +24,15 @@ test("validates inclusive ticket ranges and date boundaries", () => {
 });
 
 test("activation schedules without selecting a winner and retries are idempotent", () => {
-  const draft = prepareDraw(initial(), config, now);
-  assert.equal(draft.currentDraw.name, "Sorteio de Natal");
-  const active = startDraw(draft, id, now, () => { throw Error("too early"); });
+  const active = scheduled();
+  assert.equal(active.currentDraw.name, "Sorteio de Natal");
   assert.equal(active.currentDraw.status, "SCHEDULED");
   assert.equal(active.history.length, 0);
-  assert.deepEqual(prepareDraw(active, config, now), active);
+  assert.deepEqual(scheduleDraw(active, config, now), active);
   assert.deepEqual(startDraw(active, id, now), active);
   assert.deepEqual(advanceDraw(active, now + 59_999), active);
-  assert.throws(() => prepareDraw(active, { ...config, name: "Outro" }, now), DrawConflictError);
-  assert.throws(() => prepareDraw(active, { ...config, id: "another" }, now), DrawConflictError);
+  assert.throws(() => scheduleDraw(active, { ...config, name: "Outro" }, now), DrawConflictError);
+  assert.throws(() => scheduleDraw(active, { ...config, id: "another" }, now), DrawConflictError);
 });
 
 test("draw starts at the scheduled instant, stores one winner and reveals it after five seconds", () => {
@@ -54,8 +53,15 @@ test("draw starts at the scheduled instant, stores one winner and reveals it aft
   assert.deepEqual(startDraw(started, id, due + 10000, () => 1), started);
 });
 
+test("scheduling for now starts immediately", () => {
+  const started = scheduleDraw(initial(), { ...config, scheduledAt: new Date(now).toISOString() }, now);
+  assert.equal(started.currentDraw.status, "SPINNING");
+  assert.equal(started.history.length, 1);
+});
+
 test("a draft cannot be activated with a past date", () => {
-  const draft = prepareDraw(initial(), config, now);
+  const draft = scheduled();
+  draft.currentDraw.status = "WAITING";
   assert.throws(() => startDraw(draft, id, now + 60001));
 });
 
@@ -96,7 +102,7 @@ test("history returns the ten most recent completed results without deleting sto
 
 test("a completed draw can be replaced while its result remains in history", () => {
   const started = advanceDraw(scheduled(), now + 60000, () => 3);
-  const next = prepareDraw(started, {
+  const next = scheduleDraw(started, {
     ...config, id: "afe659c2-7a1f-4e0e-a3c1-411642a6a841", scheduledAt: new Date(now + 120000).toISOString(),
   }, now + 65000);
   assert.equal(next.history.length, 1);

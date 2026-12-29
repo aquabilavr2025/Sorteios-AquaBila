@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { isRequestAuthenticated, isSameOriginMutation } from "@/lib/auth";
 import { jsonError, FORBIDDEN, NO_STORE_HEADERS, UNAUTHORIZED } from "@/lib/api";
-import { prepareDraw, startDraw, toPublicDraw } from "@/lib/draw";
+import { scheduleDraw, toPublicDraw } from "@/lib/draw";
 import { updateDrawState } from "@/lib/github";
 import { MAX_ELIGIBLE_TICKETS } from "@/types/draw";
 
@@ -32,8 +32,7 @@ export async function POST(request: NextRequest) {
       const scheduledAt = body.data.startNow
         ? (state.currentDraw?.id === body.data.id ? state.currentDraw.scheduledAt : null) || new Date(now).toISOString()
         : body.data.scheduledAt!;
-      const prepared = prepareDraw(state, { ...body.data, scheduledAt }, now);
-      return startDraw(prepared, body.data.id, now);
+      return scheduleDraw(state, { ...body.data, scheduledAt }, now);
     }, `Schedule draw ${body.data.id}`);
     return NextResponse.json({ currentDraw: toPublicDraw(state.currentDraw) }, { headers: NO_STORE_HEADERS });
   } catch (error) { return jsonError(error); }
