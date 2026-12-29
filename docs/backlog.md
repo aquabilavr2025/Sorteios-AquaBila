@@ -1,5 +1,17 @@
 # Backlog
 
+## Fogo de artifício no fim do sorteio
+
+Mostrar fogo de artifício assim que a roda parar de girar.
+
+## Peixes e círculos no fundo
+
+Adicionar mais peixes e círculos à cena aquática e melhorar os detalhes visuais dos existentes.
+
+## Página de administração
+
+Remover a opção «Página pública» da interface de administração.
+
 ## Notificações WhatsApp
 
 Enviar uma mensagem quando um sorteio é criado, com o nome, a data e o link público.
