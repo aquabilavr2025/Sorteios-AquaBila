@@ -29,7 +29,12 @@ export function PublicHome() {
         <section className="wheel-stage" aria-labelledby="draw-title">
           <OceanDecor completedAt={draw?.status === "COMPLETED" ? draw.completedAt : null} />
           <div className="wheel-content">
-            <p className="wheel-caption" role="status">{error ? "Não foi possível atualizar o sorteio." : loading ? "A carregar o sorteio…" : publicDrawLabel(draw)}</p>
+            <p className="wheel-caption" role="status">
+              {error ? "Não foi possível atualizar o sorteio." : loading ? "A carregar o sorteio…" : publicDrawLabel(draw)}
+              {!error && !loading && draw?.status === "COMPLETED" && draw.completedAt && (
+                <time dateTime={draw.completedAt}>· {formatDatePortugal(draw.completedAt)} · Lisboa</time>
+              )}
+            </p>
             <h1 id="draw-title">{draw?.name || "Sorteio AquaBila"}</h1>
             <DrawWheel draw={draw} clockOffsetMs={clockOffsetMs} />
             {draw?.status === "SCHEDULED" && draw.scheduledAt && (

@@ -13,6 +13,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - For every requested feature or change, create a new `codex/` branch from updated `main`, implement and validate the changes, commit only relevant files, push the branch and open a draft pull request. The maintainer merges pull requests.
 - Run `npm test`, `npm run typecheck` and `npm run lint` for changes. Review the diff and affected callers before opening a PR.
 - For UI changes, capture desktop and mobile screenshots in `docs/screenshots/`. Label mocked data in the PR.
+- Show proof of UI changes in the final chat response with embedded screenshots or links, and report the validation results.
 - Keep secrets, local environment files and generated Next.js output out of commits. Never stage the whole working tree blindly.
 - Public UI lives in `src/components/draw`, admin UI in `src/components/admin`, shared logic in `src/lib` and route handlers in `src/app`.
 - Follow the AquaBila reference at https://aquabila.vercel.app. Keep Portuguese (Portugal) UI copy and accessible keyboard controls.
