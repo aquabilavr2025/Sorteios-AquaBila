@@ -10,7 +10,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Project workflow
 
-- For every requested feature or change, create a new `codex/` branch from updated `main`, implement and validate the changes, commit only relevant files, push the branch and open a draft pull request. The maintainer merges pull requests.
+- For every new feature or change, create a fresh `codex/<feature>` branch from updated `main`. Never branch from another feature branch. Implement and validate the changes, commit only relevant files, push the branch and open a draft pull request. The maintainer merges pull requests.
 - Run `npm test`, `npm run typecheck` and `npm run lint` for changes. Review the diff and affected callers before opening a PR.
 - For UI changes, capture desktop and mobile screenshots in `docs/screenshots/`. Label mocked data in the PR.
 - Show proof of UI changes in the final chat response with embedded screenshots or links, and report the validation results.
