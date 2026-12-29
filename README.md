@@ -94,6 +94,19 @@ npm run dev
 
 Acede a **http://localhost:3000** (público) e **http://localhost:3000/admin** (administração).
 
+### Teste local com uma cópia dos dados
+
+Para testar sem um token de escrita, cria uma cópia local do ficheiro do repositório de dados. A aplicação só utiliza este modo em desenvolvimento quando a variável é definida explicitamente.
+
+```bash
+git -C ../aquabila-sorteios-data pull --ff-only
+mkdir -p .local
+cp -n ../aquabila-sorteios-data/draws.json .local/draws.json
+AQUABILA_DEV_DATA_FILE="$PWD/.local/draws.json" npm run dev
+```
+
+As alterações do teste ficam em `.local/draws.json`, ignorado pelo Git. Não são enviadas ao GitHub. Para testar diretamente com o GitHub, configura as variáveis da secção anterior e executa `npm run dev` sem `AQUABILA_DEV_DATA_FILE`.
+
 ## 5. Publicar na Vercel (sem Vercel Blob)
 
 1. Faz push **apenas do código** para `aquabila-sorteios`.

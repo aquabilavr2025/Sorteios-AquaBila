@@ -24,6 +24,20 @@ export function fromLisbonInput(value: string): string {
   return new Date(matches[0]).toISOString();
 }
 
+export function portugueseDateInput(value: string): string {
+  const [date, time = ""] = value.split("T");
+  const [year, month, day] = date.split("-");
+  return year && month && day ? `${day}/${month}/${year}${time ? ` ${time}` : ""}` : "";
+}
+
+export function fromPortugueseInput(date: string, time: string): string {
+  if (!/^\d{2}\/\d{2}\/\d{4}$/.test(date) || !/^\d{2}:\d{2}$/.test(time)) {
+    throw new Error("Indica a data em DD/MM/AAAA e a hora em HH:mm.");
+  }
+  const [day, month, year] = date.split("/");
+  return fromLisbonInput(`${year}-${month}-${day}T${time}`);
+}
+
 export function countdownParts(target: string, now: number): string[] {
   const seconds = Math.max(0, Math.ceil((Date.parse(target) - now) / 1000));
   const pad = (value: number) => String(value).padStart(2, "0");

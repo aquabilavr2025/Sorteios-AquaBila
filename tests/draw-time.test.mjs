@@ -1,6 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { countdownParts, fromLisbonInput, toLisbonInput } from "../src/lib/draw-time.ts";
+import { countdownParts, fromLisbonInput, toLisbonInput, portugueseDateInput, fromPortugueseInput } from "../src/lib/draw-time.ts";
+
+test("Portuguese date fields preserve Lisbon wall time", () => {
+  assert.equal(portugueseDateInput("2026-07-15T12:30"), "15/07/2026 12:30");
+  assert.equal(portugueseDateInput(""), "");
+  assert.equal(fromPortugueseInput("15/07/2026", "12:30"), "2026-07-15T11:30:00.000Z");
+  assert.throws(() => fromPortugueseInput("07/15/2026", "12:30"));
+  assert.throws(() => fromPortugueseInput("31/02/2026", "12:30"));
+  assert.throws(() => fromPortugueseInput("29/03/2026", "01:30"));
+});
 
 test("Lisbon input works in winter and summer regardless of browser timezone", () => {
   assert.equal(fromLisbonInput("2026-01-15T12:30"), "2026-01-15T12:30:00.000Z");

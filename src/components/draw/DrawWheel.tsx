@@ -72,14 +72,9 @@ export function DrawWheel({ draw, clockOffsetMs = 0, compact = false }: {
         </div>
       </div>
       {spinning && (
-        <div className="mt-7 w-[min(100%,280px)]">
-          <div className="mb-2 flex items-center justify-between text-xs font-semibold text-slate-500">
-            <span>{live?.progress === 1 ? "A confirmar resultado..." : "A roda está a girar"}</span>
-            <span>{Math.round((live?.progress || 0) * 100)}%</span>
-          </div>
-          <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
-            <div style={{ width: `${(live?.progress || 0) * 100}%` }} className="h-full rounded-full bg-teal-500" />
-          </div>
+        <div className="mt-7 h-1.5 w-[min(100%,280px)] overflow-hidden rounded-full bg-slate-100"
+          role="progressbar" aria-label="Progresso do sorteio" aria-valuenow={Math.round((live?.progress || 0) * 100)}>
+          <div style={{ width: `${(live?.progress || 0) * 100}%` }} className="h-full rounded-full bg-teal-500" />
         </div>
       )}
     </div>

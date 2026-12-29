@@ -10,6 +10,7 @@
 
 # Next.js build output
 /.next/
+/.next-local/
 /out/
 /build/
 /dist/
@@ -20,6 +21,7 @@
 # Environment variables and secrets
 .env*
 !.env.example
+/.local/
 
 # Logs
 npm-debug.log*

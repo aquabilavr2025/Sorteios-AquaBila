@@ -6,13 +6,14 @@ import { CalendarClock, CheckCircle2, CircleAlert, ExternalLink, LoaderCircle, L
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { DrawDateField } from "@/components/admin/DrawDateField";
 import { DrawWheel } from "@/components/draw/DrawWheel";
 import { DrawCountdown } from "@/components/draw/DrawCountdown";
 import { DrawHistory } from "@/components/draw/DrawHistory";
 import { useDrawFeed, useDrawHistory } from "@/components/draw/useDrawFeed";
 import { MAX_ELIGIBLE_TICKETS } from "@/types/draw";
 import { formatDatePortugal, formatTicket } from "@/lib/utils";
-import { fromLisbonInput, toLisbonInput } from "@/lib/draw-time";
+import { fromPortugueseInput, toLisbonInput } from "@/lib/draw-time";
 
 async function postJson(path: string, body?: unknown) {
   const response = await fetch(path, {
@@ -26,6 +27,7 @@ async function postJson(path: string, body?: unknown) {
 export function AdminDashboard() {
   const router = useRouter();
   const prepareId = useRef<string | null>(null);
+  const [formKey, setFormKey] = useState(0);
   const [startNow, setStartNow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -59,7 +61,7 @@ export function AdminDashboard() {
     const form = event.currentTarget;
     const fields = new FormData(form);
     await run(async () => {
-      const scheduledAt = startNow ? undefined : fromLisbonInput(String(fields.get("date")));
+      const scheduledAt = startNow ? undefined : fromPortugueseInput(String(fields.get("day")), String(fields.get("time")));
       if (scheduledAt && Date.parse(scheduledAt) < Date.now() + clockOffsetMs) throw new Error("Escolhe uma data futura para o sorteio.");
       if (!prepareId.current) prepareId.current = crypto.randomUUID();
       await postJson("/api/admin/draw/prepare", {
@@ -69,14 +71,18 @@ export function AdminDashboard() {
       prepareId.current = null;
       setStartNow(false);
       form.reset();
+      setFormKey((key) => key + 1);
     }, "Sorteio iniciado. A contagem decrescente está ativa.");
   }
 
   async function reschedule(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!draw || editingDate === null) return;
+    const fields = new FormData(event.currentTarget);
     await run(async () => {
-      await postJson("/api/admin/draw/reschedule", { drawId: draw.id, ...(editNow ? { startNow: true } : { scheduledAt: fromLisbonInput(editingDate) }) });
+      await postJson("/api/admin/draw/reschedule", { drawId: draw.id, ...(editNow ? { startNow: true } : {
+        scheduledAt: fromPortugueseInput(String(fields.get("day")), String(fields.get("time"))),
+      }) });
       setEditingDate(null);
     }, "Data do sorteio atualizada.");
   }
@@ -121,7 +127,7 @@ export function AdminDashboard() {
               <div><Label htmlFor="max-ticket">Ticket max</Label><Input id="max-ticket" type="number" min={1} max={2_000_000_000} step={1} required name="maxTicket" defaultValue="600" disabled={busy || loading} /></div>
             </div>
             <p className="field-note">Até {formatTicket(MAX_ELIGIBLE_TICKETS)} tickets, incluindo os limites.</p>
-            <div><Label htmlFor="draw-date">Data do sorteio</Label><Input id="draw-date" type="datetime-local" required={!startNow} name="date" disabled={busy || loading || startNow} />
+            <div><DrawDateField key={formKey} required={!startNow} disabled={busy || loading || startNow} />
               <div className="date-options"><p className="field-note">Hora de Lisboa.</p>
                 <label className="now-option"><input type="checkbox" checked={startNow} disabled={busy || loading} onChange={(event) => setStartNow(event.target.checked)} /> Iniciar agora</label>
               </div></div>
@@ -150,7 +156,7 @@ export function AdminDashboard() {
                     {draw.status === "WAITING" && draw.scheduledAt && <Button onClick={() => void run(() => postJson("/api/admin/draw/start", { drawId: draw.id }), "Sorteio iniciado.")} disabled={busy}>Iniciar sorteio</Button>}
                   </>}
                   {editingDate !== null && <form className="admin-form inline-form" onSubmit={reschedule}>
-                    <div><Label htmlFor="new-date">Nova data do sorteio</Label><Input id="new-date" type="datetime-local" required={!editNow} disabled={editNow} value={editingDate} onChange={(event) => setEditingDate(event.target.value)} /><div className="date-options"><p className="field-note">Hora de Lisboa.</p>
+                    <div><DrawDateField initial={editingDate} required={!editNow} disabled={editNow || busy} /><div className="date-options"><p className="field-note">Hora de Lisboa.</p>
                       <label className="now-option"><input type="checkbox" checked={editNow} onChange={(event) => setEditNow(event.target.checked)} /> Iniciar agora</label>
                     </div></div>
                     <div className="current-actions"><Button type="submit" disabled={busy}>Guardar data</Button><Button type="button" variant="ghost" onClick={() => setEditingDate(null)}>Voltar</Button></div>

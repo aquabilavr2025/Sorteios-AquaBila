@@ -168,3 +168,83 @@ body {
 .date-options { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 9px; }
 .admin-form .now-option { display: inline-flex; align-items: center; gap: 7px; margin: 0; color: #405969; font-size: 13px; font-weight: 600; }
 .admin-form .now-option input { width: 16px; height: 16px; accent-color: #087f9f; }
+
+/* Public draw stage */
+.public-page { background: #fff; }
+.wheel-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 46px 20px 56px;
+  background: radial-gradient(ellipse at 50% 35%, #fff 0%, #e1f4f7 42%, #c3e8ef 100%);
+  border-bottom: 1px solid #cce4e9;
+}
+.wheel-content { position: relative; z-index: 1; }
+.wheel-caption {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 6px 12px;
+  border: 1px solid #b5dce3;
+  border-radius: 999px;
+  background: #f3fcfd;
+  color: #15566a;
+  font-size: 13px;
+  font-weight: 650;
+}
+.wheel-caption::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #07889b; }
+.wheel-content h1 { margin-bottom: 26px; letter-spacing: -.04em; }
+.public-history { max-width: 960px; padding-top: 40px; }
+.ocean-decor { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.water-line { position: absolute; width: 230px; height: 38px; border: 1px solid #65b9c9; border-radius: 50%; opacity: .46; }
+.water-line::after { content: ""; position: absolute; inset: 8px 18px; border: 1px solid #65b9c9; border-radius: 50%; }
+.water-line-left { left: 10%; bottom: 17%; transform: rotate(-8deg); }
+.water-line-right { right: 9%; bottom: 25%; transform: rotate(7deg); }
+.flying-fish { position: absolute; width: 88px; color: #238aa1; opacity: .72; }
+.flying-fish svg { display: block; width: 100%; }
+.fish-one { left: 13%; top: 31%; animation: fish-jump 7s ease-in-out infinite; }
+.fish-two { right: 13%; top: 24%; width: 70px; color: #14799a; animation: fish-return 8s ease-in-out -3s infinite; }
+.fish-three { right: 19%; top: 55%; width: 40px; color: #45aeb9; animation: fish-return 6s ease-in-out -2s infinite; }
+@keyframes fish-jump {
+  0%, 100% { transform: translate(-24px, 30px) rotate(18deg); opacity: .35; }
+  45% { transform: translate(20px, -24px) rotate(-12deg); opacity: .85; }
+  70% { transform: translate(38px, 5px) rotate(12deg); opacity: .65; }
+}
+@keyframes fish-return {
+  0%, 100% { transform: translate(20px, 22px) scaleX(-1) rotate(14deg); opacity: .4; }
+  45% { transform: translate(-22px, -22px) scaleX(-1) rotate(-12deg); opacity: .8; }
+  70% { transform: translate(-35px, 4px) scaleX(-1) rotate(12deg); opacity: .55; }
+}
+.fireworks { position: absolute; inset: 0; }
+.burst { position: absolute; width: clamp(70px, 12vw, 165px); color: #0786a2; opacity: 0; animation: burst 1.8s ease-out both; }
+.burst-one { left: 16%; top: 12%; }
+.burst-two { right: 13%; top: 15%; color: #df9c32; animation-delay: .45s; }
+.burst-three { right: 21%; top: 53%; color: #18a99c; animation-delay: .9s; }
+@keyframes burst {
+  0% { opacity: 0; transform: scale(.15); }
+  20% { opacity: .95; transform: scale(.7); }
+  65% { opacity: .7; }
+  100% { opacity: 0; transform: scale(1.15); }
+}
+.date-fields { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 12px; }
+.date-entry { position: relative; }
+.date-entry > input:first-child { padding-right: 42px; }
+.calendar-button { position: absolute; top: 0; right: 0; height: 100%; padding: 0 12px; color: #376071; border-radius: 0 12px 12px 0; }
+.calendar-button:focus-visible { outline: 2px solid #087f9f; outline-offset: 2px; }
+.calendar-hidden { position: absolute; width: 1px !important; height: 1px; opacity: 0; pointer-events: none; }
+.calendar-fallback { display: block; margin-top: 8px; }
+@media (max-width: 700px) {
+  .flying-fish { width: 44px; opacity: .45; }
+  .fish-one { left: 2%; top: 27%; }
+  .fish-two { right: 2%; top: 43%; width: 37px; }
+  .fish-three, .water-line { display: none; }
+  .burst-one { left: 1%; }
+  .burst-two { right: 1%; }
+  .burst-three { right: 5%; }
+  .wheel-stage { padding: 32px 18px 40px; }
+  .public-history { padding-top: 28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flying-fish, .fireworks { display: none; }
+}
