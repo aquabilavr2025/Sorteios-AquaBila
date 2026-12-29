@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "AquaBila Sorteios | O teu universo de sorte", template: "%s | AquaBila Sorteios" },
-  description: "Acompanha os sorteios AquaBila em direto, descobre os números vencedores e consulta o histórico dos últimos 14 dias.",
+  description: "Acompanha os sorteios AquaBila em direto, descobre os números vencedores e consulta o histórico dos últimos 10 sorteios.",
   robots: { index: true, follow: true },
 };
 

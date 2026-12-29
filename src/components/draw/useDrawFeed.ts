@@ -13,7 +13,7 @@ async function getJson<T>(url: string): Promise<T> {
   return data as T;
 }
 
-export function useDrawFeed() {
+export function useDrawFeed(admin = false) {
   const [data, setData] = useState<DrawResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -24,7 +24,7 @@ export function useDrawFeed() {
 
   const refresh = useCallback(async () => {
     const started = Date.now();
-    const payload = await getJson<DrawResponse>("/api/draw");
+    const payload = await getJson<DrawResponse>(admin ? "/api/admin/draw" : "/api/draw");
     if (!mounted.current) return;
     // Approximate the server clock using half of the network round-trip.
     if (!hasSyncedClock.current) {
@@ -35,7 +35,7 @@ export function useDrawFeed() {
     lastDraw.current = payload.currentDraw;
     setError(null);
     setLoading(false);
-  }, []);
+  }, [admin]);
 
   useEffect(() => {
     mounted.current = true;
@@ -50,7 +50,7 @@ export function useDrawFeed() {
       }
       if (stopped) return;
       const draw = lastDraw.current;
-      const delay = !draw ? 6_000 : draw.status === "WAITING" ? 1_500 : draw.status === "SPINNING" ? 700 : 6_000;
+      const delay = !draw ? 6_000 : draw.status === "SCHEDULED" ? 1_000 : draw.status === "WAITING" ? 3_000 : draw.status === "SPINNING" ? 700 : 6_000;
       timer = setTimeout(poll, delay);
     }
     void poll();

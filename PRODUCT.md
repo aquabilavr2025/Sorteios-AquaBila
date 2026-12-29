@@ -1,3 +1,5 @@
 # AquaBila Sorteios
 
-AquaBila customers visit the public page to watch a draw and visit the shop. An authenticated administrator prepares and starts draws and checks their results. The interface uses European Portuguese.
+Os clientes AquaBila acompanham a roda, a hora do sorteio e os últimos 10 resultados na página pública. Podem visitar o website AquaBila.
+
+O administrador cria um sorteio com nome, intervalo de tickets e data, acompanha a contagem decrescente e pode alterar a data ou cancelar antes do início. A interface utiliza português de Portugal.

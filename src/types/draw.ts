@@ -1,15 +1,17 @@
 export const SPIN_DURATION_MS = 5_000;
 export const MAX_ELIGIBLE_TICKETS = 10_000;
-export const HISTORY_DAYS = 14;
+export const HISTORY_LIMIT = 10;
 
-export type StoredStatus = "WAITING" | "SPINNING";
-export type PublicStatus = "WAITING" | "SPINNING" | "COMPLETED";
+export type StoredStatus = "WAITING" | "SCHEDULED" | "SPINNING";
+export type PublicStatus = StoredStatus | "COMPLETED";
 
 export interface StoredDraw {
   id: string;
   name: string;
   minTicket: number;
   maxTicket: number;
+  // Optional for compatibility with existing draws.json files.
+  scheduledAt?: string | null;
   status: StoredStatus;
   winningNumber: number | null;
   startedAt: string | null;
@@ -21,6 +23,7 @@ export interface DrawResult {
   name: string;
   minTicket: number;
   maxTicket: number;
+  scheduledAt?: string | null;
   winningNumber: number;
   startedAt: string;
   completedAt: string;
