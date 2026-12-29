@@ -142,7 +142,9 @@ export function AdminDashboard() {
                 <span className="status-pill">{draw.status === "SCHEDULED" ? "Agendado" : draw.status === "SPINNING" ? "Em direto" : draw.status === "COMPLETED" ? "Concluído" : "Por iniciar"}</span>
                 <h3>{draw.name}</h3>
                 <p className="field-note">Tickets {formatTicket(draw.minTicket)} a {formatTicket(draw.maxTicket)}</p>
-                {draw.scheduledAt && <p className="scheduled-date"><CalendarClock size={16} aria-hidden="true" /> {formatDatePortugal(draw.scheduledAt)} · Lisboa</p>}
+                {draw.status === "COMPLETED" && draw.completedAt
+                  ? <p className="scheduled-date"><CalendarClock size={16} aria-hidden="true" /> <time dateTime={draw.completedAt}>{formatDatePortugal(draw.completedAt)} · Lisboa</time></p>
+                  : draw.scheduledAt && <p className="scheduled-date"><CalendarClock size={16} aria-hidden="true" /> {formatDatePortugal(draw.scheduledAt)} · Lisboa</p>}
               </div>
               {draw.status === "SCHEDULED" && draw.scheduledAt && <DrawCountdown scheduledAt={draw.scheduledAt} clockOffsetMs={clockOffsetMs} />}
               {draw.status === "SPINNING" || draw.status === "COMPLETED" ? (
