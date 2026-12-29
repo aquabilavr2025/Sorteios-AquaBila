@@ -20,7 +20,7 @@ export function fromLisbonInput(value: string): string {
   }));
   const matches = [...offsets].map((offset) => wall - offset)
     .filter((instant) => toLisbonInput(instant) === value).sort((a, b) => a - b);
-  if (!matches.length) throw new Error("Esta hora não existe em Lisboa. Escolhe outra hora.");
+  if (!matches.length) throw new Error("Esta hora não existe no horário de Portugal continental. Escolhe outra hora.");
   return new Date(matches[0]).toISOString();
 }
 

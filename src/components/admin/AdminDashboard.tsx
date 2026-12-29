@@ -128,7 +128,7 @@ export function AdminDashboard() {
             </div>
             <p className="field-note">Até {formatTicket(MAX_ELIGIBLE_TICKETS)} tickets, incluindo os limites.</p>
             <div><DrawDateField key={formKey} required={!startNow} disabled={busy || loading || startNow} />
-              <div className="date-options"><p className="field-note">Hora de Lisboa.</p>
+              <div className="date-options"><p className="field-note">Hora de Portugal.</p>
                 <label className="now-option"><input type="checkbox" checked={startNow} disabled={busy || loading} onChange={(event) => setStartNow(event.target.checked)} /> Iniciar agora</label>
               </div></div>
             <Button type="submit" size="lg" disabled={busy || loading}>{busy ? <LoaderCircle size={17} className="animate-spin" /> : <Play size={17} />} Iniciar sorteio</Button>
@@ -143,8 +143,8 @@ export function AdminDashboard() {
                 <h3>{draw.name}</h3>
                 <p className="field-note">Tickets {formatTicket(draw.minTicket)} a {formatTicket(draw.maxTicket)}</p>
                 {draw.status === "COMPLETED" && draw.completedAt
-                  ? <p className="scheduled-date"><CalendarClock size={16} aria-hidden="true" /> <time dateTime={draw.completedAt}>{formatDatePortugal(draw.completedAt)} · Lisboa</time></p>
-                  : draw.scheduledAt && <p className="scheduled-date"><CalendarClock size={16} aria-hidden="true" /> {formatDatePortugal(draw.scheduledAt)} · Lisboa</p>}
+                  ? <p className="scheduled-date"><CalendarClock size={16} aria-hidden="true" /> <time dateTime={draw.completedAt}>{formatDatePortugal(draw.completedAt)} · Portugal</time></p>
+                  : draw.scheduledAt && <p className="scheduled-date"><CalendarClock size={16} aria-hidden="true" /> {formatDatePortugal(draw.scheduledAt)} · Portugal</p>}
               </div>
               {draw.status === "SCHEDULED" && draw.scheduledAt && <DrawCountdown scheduledAt={draw.scheduledAt} clockOffsetMs={clockOffsetMs} />}
               {draw.status === "SPINNING" || draw.status === "COMPLETED" ? (
@@ -158,7 +158,7 @@ export function AdminDashboard() {
                     {draw.status === "WAITING" && draw.scheduledAt && <Button onClick={() => void run(() => postJson("/api/admin/draw/start", { drawId: draw.id }), "Sorteio iniciado.")} disabled={busy}>Iniciar sorteio</Button>}
                   </>}
                   {editingDate !== null && <form className="admin-form inline-form" onSubmit={reschedule}>
-                    <div><DrawDateField initial={editingDate} required={!editNow} disabled={editNow || busy} /><div className="date-options"><p className="field-note">Hora de Lisboa.</p>
+                    <div><DrawDateField initial={editingDate} required={!editNow} disabled={editNow || busy} /><div className="date-options"><p className="field-note">Hora de Portugal.</p>
                       <label className="now-option"><input type="checkbox" checked={editNow} onChange={(event) => setEditNow(event.target.checked)} /> Iniciar agora</label>
                     </div></div>
                     <div className="current-actions"><Button type="submit" disabled={busy}>Guardar data</Button><Button type="button" variant="ghost" onClick={() => setEditingDate(null)}>Voltar</Button></div>
