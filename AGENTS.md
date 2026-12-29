@@ -10,9 +10,24 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Project workflow
 
-- Use one `codex/` branch and one pull request per feature. Commit only relevant files. The maintainer merges pull requests.
+- For every requested feature or change, create a new `codex/` branch from updated `main`, implement and validate the changes, commit only relevant files, push the branch and open a draft pull request. The maintainer merges pull requests.
 - Run `npm test`, `npm run typecheck` and `npm run lint` for changes. Review the diff and affected callers before opening a PR.
 - For UI changes, capture desktop and mobile screenshots in `docs/screenshots/`. Label mocked data in the PR.
 - Keep secrets, local environment files and generated Next.js output out of commits. Never stage the whole working tree blindly.
 - Public UI lives in `src/components/draw`, admin UI in `src/components/admin`, shared logic in `src/lib` and route handlers in `src/app`.
 - Follow the AquaBila reference at https://aquabila.vercel.app. Keep Portuguese (Portugal) UI copy and accessible keyboard controls.
+
+## Ponytail skills
+
+- Before any code change, read and apply the `ponytail:ponytail` skill. Use its default full level unless the user specifies another.
+- After all changes and local checks, read and apply `ponytail:ponytail-review` to the final diff. Fix confirmed issues and review the updated diff before delivery.
+- If a skill is unavailable, report it and follow the same minimal-change and review principles locally.
+
+## Work locally
+
+- Implement, run tests, build, inspect screenshots and validate changes locally.
+- Do not create GitHub Actions, workflows, pipelines or other remote automation.
+- Use GitHub only to manage feature branches and open or update pull requests.
+- Do not deploy, change live Google Sheets or merge pull requests. The owner merges.
+- Before each new feature, confirm the previous PR is merged and the working tree is clean. Fetch `origin`, switch to `main`, and pull `origin main` with `--ff-only`. Create `codex/<feature>` from that updated `main`, then implement. If the update fails, stop and report it without resetting local work.
+- When the user requests changes to an open or pending PR, update its existing branch.
