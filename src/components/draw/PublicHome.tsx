@@ -32,7 +32,7 @@ export function PublicHome() {
             <p className="wheel-caption" role="status">
               {error ? "Não foi possível atualizar o sorteio." : loading ? "A carregar o sorteio…" : publicDrawLabel(draw)}
               {!error && !loading && draw?.status === "COMPLETED" && draw.completedAt && (
-                <time dateTime={draw.completedAt}>· {formatDatePortugal(draw.completedAt)} · Lisboa</time>
+                <time dateTime={draw.completedAt}>· {formatDatePortugal(draw.completedAt)} · Portugal</time>
               )}
             </p>
             <h1 id="draw-title">{draw?.name || "Sorteio AquaBila"}</h1>
@@ -40,7 +40,7 @@ export function PublicHome() {
             {draw?.status === "SCHEDULED" && draw.scheduledAt && (
               <>
                 <DrawCountdown scheduledAt={draw.scheduledAt} clockOffsetMs={clockOffsetMs} />
-                <p className="scheduled-date">{formatDatePortugal(draw.scheduledAt)} · Lisboa</p>
+                <p className="scheduled-date">{formatDatePortugal(draw.scheduledAt)} · Portugal</p>
               </>
             )}
           </div>
